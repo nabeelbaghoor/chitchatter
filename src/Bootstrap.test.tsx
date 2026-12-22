@@ -161,6 +161,43 @@ describe('a sound saved under another base path', () => {
   })
 })
 
+test("keeps an imported profile's username", async () => {
+  // The Settings page asks for it, and jsdom has no Notification API.
+  vi.spyOn(notification, 'requestPermission').mockResolvedValue()
+  vi.spyOn(settingsService, 'importSettings').mockResolvedValue(
+    userSettingsStubFactory({ customUsername: 'Imported' })
+  )
+  window.history.replaceState({}, '', routes.SETTINGS)
+
+  await renderBootstrap()
+  await screen.findByRole('button', { name: 'Import profile data' })
+
+  const input = document.querySelector('input[type="file"]')
+
+  if (!(input instanceof HTMLInputElement)) {
+    throw new Error('profile import input not rendered')
+  }
+
+  fireEvent.change(input, {
+    target: { files: [new File(['{}'], 'profile.json')] },
+  })
+
+  await waitFor(() => {
+    expect(persistedStorage.setItem).toHaveBeenCalledWith(
+      userSettingsStorageKey,
+      expect.objectContaining({ customUsername: 'Imported' })
+    )
+  })
+  // Let any later save run, then check the imported name is still the saved one.
+  await act(async () => {
+    await new Promise(resolve => setTimeout(resolve, 0))
+  })
+  expect(persistedStorage.setItem).toHaveBeenLastCalledWith(
+    userSettingsStorageKey,
+    expect.objectContaining({ customUsername: 'Imported' })
+  )
+})
+
 test('reads, but never writes, persisted user settings when embedded', async () => {
   window.history.replaceState({}, '', `/?${QueryParamKeys.IS_EMBEDDED}`)
 

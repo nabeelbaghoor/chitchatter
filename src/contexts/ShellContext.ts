@@ -55,7 +55,7 @@ export interface ShellContextProps {
   setIsServerConnectionFailureDialogOpen: Dispatch<SetStateAction<boolean>>
   connectionTestResults: ConnectionTestResults
   customUsername: string
-  setCustomUsername: Dispatch<SetStateAction<string>>
+  setCustomUsername: (customUsername: string) => void
 
   // --- web-only media state, owned here because the core has no business with
   // MediaStreams or HTMLAudioElements

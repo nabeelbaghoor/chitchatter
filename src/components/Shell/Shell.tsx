@@ -106,8 +106,14 @@ export const Shell = ({ appNeedsUpdate, children, userPeerId }: ShellProps) => {
   const [screenState, setScreenState] = useState<ScreenShareState>(
     ScreenShareState.NOT_SHARING
   )
-  const [customUsername, setCustomUsername] = useState(
-    getUserSettings().customUsername
+  // The settings are the only copy of the username, so a change made to them
+  // directly (an imported profile, an SDK config message) is not overwritten.
+  const { customUsername } = getUserSettings()
+  const setCustomUsername = useCallback(
+    (username: string) => {
+      void updateUserSettings({ customUsername: username })
+    },
+    [updateUserSettings]
   )
   const [peerAudioChannels, setPeerAudioChannels] = useState<
     Record<string, AudioChannel>
@@ -225,12 +231,6 @@ export const Shell = ({ appNeedsUpdate, children, userPeerId }: ShellProps) => {
 
     setIsAlertShowing(false)
   }
-
-  useEffect(() => {
-    if (customUsername === getUserSettings().customUsername) return
-
-    updateUserSettings({ customUsername })
-  }, [customUsername, getUserSettings, updateUserSettings])
 
   useEffect(() => {
     document.title = title
